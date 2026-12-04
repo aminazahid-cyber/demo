@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transport – Pakistan Tourism</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --purple:        #5B3FD8;
+          --purple-dark:   #4530B5;
+          --purple-light:  #7B63E8;
+          --purple-chip:   #EDE9FF;
+          --purple-chip-t: #5B3FD8;
+          --green:         #22C55E;
+          --red:           #EF4444;
+          --text-dark:     #0D0D1A;
+          --text-mid:      #4B4B6A;
+          --text-light:    #9999BB;
+          --border:        #E8E8F0;
+          --card-bg:       #FFFFFF;
+          --page-bg:       #F0EFF8;
+          --nav-bg:        #FFFFFF;
+          --radius-card:   18px;
+          --radius-pill:   50px;
+          --shadow-card:   0 2px 16px rgba(91,63,216,.09);
+          --shadow-hover:  0 8px 28px rgba(91,63,216,.18);
+          --glow:          0 0 40px rgba(91,63,216,.22), 0 0 80px rgba(91,63,216,.10);
+        }
+
+        body {
+          font-family: 'Nunito', sans-serif;
+          background: var(--page-bg);
+          color: var(--text-dark);
+          min-height: 100vh;
+          overflow-x: hidden;
+        }
+
+        /* ══════════════════════════════════
+           HERO
+        ══════════════════════════════════ */
+        .hero {
+          position: relative;
+          height: 520px;
+          background-image: url('./background.jpeg');
+          background-size: cover;
+          background-position: center 35%;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          padding: 0 36px 28px;
+          overflow: hidden;
+        }
+        .hero::before {
+          content: '';
+          position: absolute; inset: 0;
+          background: linear-gradient(160deg, rgba(8,4,35,.45) 0%, rgba(8,4,35,.80) 100%);
+          z-index: 0;
+        }
+        /* purple glow bloom at bottom */
+        .hero::after {
+          content: '';
+          position: absolute;
+          bottom: -60px; left: 50%;
+          transform: translateX(-50%);
+          width: 600px; height: 200px;
+          background: radial-gradient(ellipse at center, rgba(91,63,216,.45) 0%, transparent 70%);
+          z-index: 0;
+          filter: blur(20px);
+        }
+        .hero > * { position: relative; z-index: 1; }
+
+        .hero-topbar {
+          position: absolute;
+          top: 0; left: 0; right: 0;
+          padding: 20px 36px 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          z-index: 2;
+        }
+        .icon-btn {
+          width: 42px; height: 42px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(255,255,255,.15);
+          backdrop-filter: blur(10px);
+          color: #fff;
+          cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          transition: background .2s, box-shadow .2s;
+        }
+        .icon-btn:hover {
+          background: rgba(255,255,255,.28);
+          box-shadow: 0 0 16px rgba(91,63,216,.4);
+        }
+
+        .hero-heading { margin-bottom: 18px; margin-top: auto; padding-top: 20px; }
+        .hero-heading h1 {
+          font-size: 42px;
+          font-weight: 900;
+          color: #fff;
+          letter-spacing: -1.5px;
+          line-height: 1.05;
+          text-shadow: 0 2px 20px rgba(0,0,0,.3);
+        }
+        .hero-heading p {
+          font-size: 14px;
+          color: rgba(255,255,255,.72);
+          margin-top: 5px;
+        }
+
+        /* search bar */
+        .search-bar {
+          display: flex;
+          align-items: center;
+          background: rgba(255,255,255,.97);
+          border-radius: var(--radius-pill);
+          padding: 0 8px 0 20px;
+          height: 52px;
+          box-shadow: 0 6px 28px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.1);
+          margin-bottom: 12px;
+          backdrop-filter: blur(8px);
+          transition: box-shadow .25s;
+        }
+        .search-bar:focus-within {
+          box-shadow: 0 6px 28px rgba(0,0,0,.22), 0 0 0 2px var(--purple), 0 0 20px rgba(91,63,216,.25);
+        }
+        .search-bar svg { color: #aaa; flex-shrink: 0; }
+        .search-bar input {
+          flex: 1;
+          border: none; outline: none;
+          font-family: 'Nunito', sans-serif;
+          font-size: 14px;
+          color: var(--text-dark);
+          background: transparent;
+          padding: 0 14px;
+        }
+        .search-bar input::placeholder { color: #bbb; }
+        .search-submit {
+          width: 38px; height: 38px;
+          border-radius: 50%;
+          border: none;
+          background: var(--purple);
+          color: #fff;
+          cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+          transition: background .2s, box-shadow .2s;
+          box-shadow: 0 0 12px rgba(91,63,216,.4);
+        }
+        .search-submit:hover {
+          background: var(--purple-dark);
+          box-shadow: 0 0 20px rgba(91,63,216,.65);
+        }
+
+        /* filter strip */
+        .filter-strip {
+          background: rgba(255,255,255,.12);
+          backdrop-filter: blur(18px);
+          border: 1px solid rgba(255,255,255,.22);
+          border-radius: 14px;
+          display: flex;
+          align-items: stretch;
+          overflow: hidden;
+          box-shadow: 0 4px 20px rgba(0,0,0,.12);
+        }
+        .f-item {
+          flex: 1;
+          padding: 10px 14px;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          cursor: pointer;
+          transition: background .15s;
+          min-width: 0;
+        }
+        .f-item:hover { background: rgba(255,255,255,.10); }
+        .f-item + .f-item { border-left: 1px solid rgba(255,255,255,.20); }
+
+        .f-icon {
+          width: 32px; height: 32px;
+          border-radius: 8px;
+          background: var(--purple);
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 0 10px rgba(91,63,216,.5);
+        }
+        .f-icon svg { color: #fff; }
+        .f-texts { flex: 1; min-width: 0; }
+        .f-label {
+          font-size: 9px; font-weight: 800;
+          color: rgba(255,255,255,.60);
+          text-transform: uppercase; letter-spacing: .6px;
+          display: block;
+        }
+        .f-val {
+          font-size: 12px; font-weight: 800;
+          color: #fff; display: block;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .f-chevron { color: rgba(255,255,255,.55); flex-shrink: 0; }
+        .f-select-wrap { position: relative; }
+        .f-select-wrap select {
+          position: absolute; inset: 0;
+          opacity: 0; width: 100%; height: 100%; cursor: pointer;
+        }
+
+        /* available only */
+        .f-avail {
+          flex: none;
+          padding: 10px 16px;
+          border-left: 1px solid rgba(255,255,255,.20);
+          display: flex; align-items: center; gap: 10px;
+          cursor: pointer;
+        }
+        .f-avail:hover { background: rgba(255,255,255,.10); }
+        .f-avail-label {
+          font-size: 11px; font-weight: 800;
+          color: rgba(255,255,255,.80);
+          white-space: nowrap;
+        }
+        .toggle {
+          width: 48px; height: 26px;
+          border-radius: 13px;
+          background: var(--purple);
+          position: relative; flex-shrink: 0;
+          transition: background .25s;
+          box-shadow: 0 0 12px rgba(91,63,216,.5);
+        }
+        .toggle.off { background: rgba(255,255,255,.25); box-shadow: none; }
+        .toggle::after {
+          content: '';
+          position: absolute;
+          top: 3px; right: 3px;
+          width: 20px; height: 20px;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow: 0 1px 4px rgba(0,0,0,.25);
+          transition: transform .25s;
+        }
+        .toggle.off::after { transform: translateX(-22px); }
+
+        /* ══════════════════════════════════
+           CONTENT
+        ══════════════════════════════════ */
+        .content {
+          padding: 24px 36px 48px;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        .sec-header {
+          display: flex; justify-content: space-between; align-items: center;
+          margin-bottom: 20px;
+        }
+        .sec-header h2 { font-size: 22px; font-weight: 900; }
+        .sort-btn {
+          display: flex; align-items: center; gap: 6px;
+          background: #fff;
+          border: 1.5px solid var(--border);
+          border-radius: var(--radius-pill);
+          padding: 7px 16px;
+          font-family: 'Nunito', sans-serif;
+          font-size: 13px; font-weight: 700;
+          color: var(--text-dark); cursor: pointer;
+          transition: box-shadow .2s;
+        }
+        .sort-btn:hover { box-shadow: 0 2px 12px rgba(91,63,216,.15); }
+
+        /* card grid — 2 columns on wide screens */
+        #cardList {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+          gap: 16px;
+        }
+
+        /* ══════════════════════════════════
+           TRANSPORT CARD
+        ══════════════════════════════════ */
+        .t-card {
+          background: var(--card-bg);
+          border-radius: var(--radius-card);
+          box-shadow: var(--shadow-card);
+          display: flex;
+          overflow: hidden;
+          transition: transform .22s, box-shadow .22s;
+          border: 1px solid rgba(91,63,216,.06);
+        }
+        .t-card:hover {
+          transform: translateY(-4px);
+          box-shadow: var(--shadow-hover), 0 0 0 1px rgba(91,63,216,.10);
+        }
+
+        /* image */
+        .card-img {
+          width: 150px;
+          flex-shrink: 0;
+          position: relative;
+          overflow: hidden;
+        }
+        .card-img img {
+          width: 100%; height: 100%;
+          object-fit: cover; display: block;
+          transition: transform .35s;
+        }
+        .t-card:hover .card-img img { transform: scale(1.05); }
+
+        .card-img .badge {
+          position: absolute; top: 9px; left: 9px;
+          font-size: 10px; font-weight: 800;
+          padding: 3px 9px; border-radius: 20px; color: #fff;
+        }
+        .badge-avail   { background: var(--green); }
+        .badge-unavail { background: var(--red); }
+        .heart-btn {
+          position: absolute; top: 9px; right: 9px;
+          width: 28px; height: 28px; border-radius: 50%;
+          background: rgba(255,255,255,.88);
+          border: none; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 13px; color: #ccc;
+          transition: color .2s, transform .2s;
+        }
+        .heart-btn:hover { transform: scale(1.15); }
+        .heart-btn.liked { color: var(--red); }
+
+        /* body */
+        .card-body {
+          flex: 1; padding: 13px 14px 11px;
+          display: flex; flex-direction: column; gap: 4px;
+          min-width: 0;
+        }
+        .type-chip {
+          display: inline-flex; align-items: center; gap: 5px;
+          background: var(--purple-chip); color: var(--purple-chip-t);
+          font-size: 10px; font-weight: 800;
+          padding: 3px 9px; border-radius: 20px;
+          letter-spacing: .3px; width: fit-content;
+        }
+        .card-title { font-size: 18px; font-weight: 900; line-height: 1.15; }
+        .card-co    { font-size: 12px; color: var(--text-mid); font-weight: 600; }
+
+        .meta { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+        .meta-row {
+          display: flex; align-items: center; gap: 5px;
+          font-size: 11px; color: var(--text-mid);
+        }
+        .meta-row svg { color: var(--purple); flex-shrink: 0; }
+        .meta-row b   { color: var(--text-dark); margin-left: 1px; }
+
+        .card-foot {
+          display: flex; justify-content: space-between; align-items: flex-end;
+          margin-top: auto; padding-top: 8px; gap: 8px;
+        }
+        .price-lbl { font-size: 9px; color: var(--text-light); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+        .price-val { font-size: 20px; font-weight: 900; color: var(--purple); line-height: 1.1; }
+
+        .view-btn {
+          background: var(--purple); color: #fff;
+          border: none; border-radius: 11px;
+          padding: 9px 14px;
+          font-family: 'Nunito', sans-serif;
+          font-size: 12px; font-weight: 800;
+          cursor: pointer;
+          display: flex; align-items: center; gap: 4px;
+          white-space: nowrap;
+          transition: background .2s, box-shadow .2s;
+          box-shadow: 0 0 0 rgba(91,63,216,0);
+        }
+        .view-btn:hover {
+          background: var(--purple-dark);
+          box-shadow: 0 4px 16px rgba(91,63,216,.45);
+        }
+
+        /* ══════════════════════════════════
+           SKELETON
+        ══════════════════════════════════ */
+        .skeleton {
+          background: #fff; border-radius: var(--radius-card);
+          height: 155px; overflow: hidden; display: flex;
+          border: 1px solid rgba(91,63,216,.05);
+        }
+        .sk-img  { width: 150px; background: #E8E8F2; flex-shrink: 0; }
+        .sk-body { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+        .sk-line {
+          height: 11px; border-radius: 6px;
+          background: linear-gradient(90deg, #E8E8F2 25%, #F4F3FA 50%, #E8E8F2 75%);
+          background-size: 200% 100%;
+          animation: shimmer 1.3s infinite;
+        }
+        .sk-line.w30 { width: 30%; } .sk-line.w55 { width: 55%; }
+        .sk-line.w75 { width: 75%; } .sk-line.w45 { width: 45%; }
+        @keyframes shimmer {
+          0%   { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+
+        /* ══════════════════════════════════
+           EMPTY STATE
+        ══════════════════════════════════ */
+        .empty-state { text-align: center; padding: 60px 24px; grid-column: 1/-1; }
+        .empty-state .e-emoji { font-size: 52px; margin-bottom: 14px; }
+        .empty-state h3 { font-size: 20px; font-weight: 800; }
+        .empty-state p  { font-size: 14px; color: var(--text-mid); margin-top: 6px; }
+
+        /* ══════════════════════════════════
+           BOTTOM NAV
+        ══════════════════════════════════ */
+        .bottom-nav {
+          position: fixed; bottom: 0; left: 0; right: 0;
+          height: 62px;
+          background: rgba(255,255,255,.92);
+          backdrop-filter: blur(18px);
+          border-top: 1px solid var(--border);
+          display: flex;
+          box-shadow: 0 -4px 24px rgba(91,63,216,.08);
+          z-index: 200;
+        }
+        .nav-item {
+          flex: 1; display: flex; flex-direction: column;
+          align-items: center; justify-content: center;
+          gap: 3px; font-size: 11px; font-weight: 700;
+          color: var(--text-light); cursor: pointer;
+          position: relative; transition: color .2s;
+          text-decoration: none;
+        }
+        .nav-item:hover { color: var(--purple); }
+        .nav-item.active { color: var(--purple); }
+        .nav-item.active::after {
+          content: '';
+          position: absolute; bottom: 6px;
+          width: 22px; height: 3px;
+          background: var(--purple); border-radius: 2px;
+          box-shadow: 0 0 8px rgba(91,63,216,.5);
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-topbar">
+        <button class="icon-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <button class="icon-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="hero-heading">
+        <h1>Transport</h1>
+        <p>Find the perfect ride for your journey</p>
+    </div>
+
+    <div class="search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search by route, company or class…" oninput="applyFilters()" />
+        <button class="search-submit" onclick="applyFilters()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="filter-strip">
+        <!-- Max Price -->
+        <div class="f-item f-select-wrap">
+            <div class="f-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+                </svg>
+            </div>
+            <div class="f-texts">
+                <span class="f-label">Max Price</span>
+                <span class="f-val" id="priceLabel">Any Price</span>
+            </div>
+            <svg class="f-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <select id="maxPriceSelect" onchange="syncPriceLabel(); applyFilters()">
+                <option value="">Any Price</option>
+                <option value="1000">Rs. 1,000</option>
+                <option value="2000">Rs. 2,000</option>
+                <option value="3000">Rs. 3,000</option>
+                <option value="5000">Rs. 5,000</option>
+                <option value="10000">Rs. 10,000</option>
+                <option value="15000">Rs. 15,000</option>
+                <option value="20000">Rs. 20,000</option>
+            </select>
+        </div>
+
+        <!-- Class -->
+        <div class="f-item f-select-wrap">
+            <div class="f-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="f-texts">
+                <span class="f-label">Class</span>
+                <span class="f-val" id="classLabel">Any Class</span>
+            </div>
+            <svg class="f-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <!-- Values match EXACTLY what's in the database -->
+            <select id="classSelect" onchange="syncClassLabel(); applyFilters()">
+                <option value="">Any Class</option>
+                <option value="Standard">Standard</option>
+                <option value="Economy">Economy</option>
+                <option value="Business">Business</option>
+                <option value="VIP">VIP</option>
+                <option value="Premium">Premium</option>
+                <option value="Luxury">Luxury</option>
+            </select>
+        </div>
+
+        <!-- Available Only -->
+        <div class="f-avail" id="availWrap" onclick="toggleAvail()">
+            <div class="f-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <span class="f-avail-label">Available Only</span>
+            <div class="toggle" id="availToggle"></div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTENT -->
+<main class="content">
+    <div class="sec-header">
+        <h2>Available Transports</h2>
+        <button class="sort-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+            </svg>
+            Sort by: Recommended
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+    </div>
+    <div id="cardList"></div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+    <a class="nav-item" href="/index.html">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Home
+    </a>
+    <a class="nav-item" href="#">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        Explore
+    </a>
+    <a class="nav-item" href="#">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        Adventures
+    </a>
+    <a class="nav-item active" href="#">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+        Transport
+    </a>
+    <a class="nav-item" href="#">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+        Profile
+    </a>
+</nav>
+
+<script>
+    const IMG = {
+      coach: './coast.jpeg',
+      car:   './car.jpeg'
+    };
+
+    // Demo data — uses "available" to match real API response
+    const DEMO = [
+      { transport_id:1,  type:"Bus",        company:"NATCO",           class_type:"Standard", from_city:"Islamabad", to_city:"Gilgit",    departure_time:"06:00 AM", price_per_person:1200,  capacity:40, available:true  },
+      { transport_id:2,  type:"Bus",        company:"Bilal Travels",   class_type:"VIP",      from_city:"Lahore",    to_city:"Gilgit",    departure_time:"06:00 PM", price_per_person:3000,  capacity:20, available:true  },
+      { transport_id:3,  type:"Bus",        company:"Daewoo Express",  class_type:"Business", from_city:"Lahore",    to_city:"Islamabad", departure_time:"07:00 AM", price_per_person:900,   capacity:30, available:true  },
+      { transport_id:4,  type:"Bus",        company:"Daewoo Express",  class_type:"Economy",  from_city:"Lahore",    to_city:"Islamabad", departure_time:"08:00 AM", price_per_person:600,   capacity:40, available:true  },
+      { transport_id:5,  type:"Bus",        company:"Faisal Movers",   class_type:"VIP",      from_city:"Lahore",    to_city:"Islamabad", departure_time:"07:00 AM", price_per_person:1100,  capacity:20, available:true  },
+      { transport_id:6,  type:"Bus",        company:"Faisal Movers",   class_type:"Business", from_city:"Lahore",    to_city:"Karachi",   departure_time:"07:00 PM", price_per_person:2200,  capacity:30, available:true  },
+      { transport_id:7,  type:"Bus",        company:"Daewoo Express",  class_type:"Business", from_city:"Lahore",    to_city:"Karachi",   departure_time:"08:00 PM", price_per_person:2500,  capacity:30, available:true  },
+      { transport_id:8,  type:"Bus",        company:"Kohistan Travels",class_type:"Standard", from_city:"Islamabad", to_city:"Swat",      departure_time:"07:00 AM", price_per_person:800,   capacity:40, available:true  },
+      { transport_id:9,  type:"PrivateCar", company:"Private",         class_type:"Standard", from_city:"Anywhere",  to_city:"Anywhere",  departure_time:"Flexible", price_per_person:5000,  capacity:4,  available:true  },
+      { transport_id:10, type:"PrivateCar", company:"Private",         class_type:"Premium",  from_city:"Anywhere",  to_city:"Anywhere",  departure_time:"Flexible", price_per_person:8000,  capacity:4,  available:true  },
+      { transport_id:11, type:"PrivateCar", company:"Private",         class_type:"Luxury",   from_city:"Anywhere",  to_city:"Anywhere",  departure_time:"Flexible", price_per_person:15000, capacity:4,  available:true  },
+      { transport_id:12, type:"Bus",        company:"Skyways",         class_type:"Standard", from_city:"Lahore",    to_city:"Islamabad", departure_time:"06:00 AM", price_per_person:700,   capacity:40, available:false }
+    ];
+
+    let allData   = [];
+    let availOnly = true;
+    let liked     = new Set();
+
+    function imgFor(type) {
+      return (type && (type.toLowerCase().includes("car") || type.toLowerCase().includes("private")))
+             ? IMG.car : IMG.coach;
+    }
+    function fmtPrice(p) {
+      return "Rs. " + Number(p).toLocaleString("en-PK");
+    }
+    function typeLabel(type) {
+      if (!type) return "TRANSPORT";
+      const t = type.toLowerCase();
+      if (t.includes("car") || t.includes("private")) return "PRIVATE CAR";
+      return "BUS";
+    }
+    function typeIcon(type) {
+      const isCar = type && (type.toLowerCase().includes("car") || type.toLowerCase().includes("private"));
+      if (!isCar)
+        return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`;
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`;
+    }
+
+    function syncPriceLabel() {
+      const sel = document.getElementById("maxPriceSelect");
+      document.getElementById("priceLabel").textContent = sel.options[sel.selectedIndex].text;
+    }
+    function syncClassLabel() {
+      const sel = document.getElementById("classSelect");
+      document.getElementById("classLabel").textContent = sel.options[sel.selectedIndex].text;
+    }
+    function toggleAvail() {
+      availOnly = !availOnly;
+      document.getElementById("availToggle").classList.toggle("off", !availOnly);
+      applyFilters();
+    }
+    function toggleHeart(id) {
+      if (liked.has(id)) liked.delete(id); else liked.add(id);
+      const btn = document.getElementById("hb-" + id);
+      if (btn) btn.classList.toggle("liked", liked.has(id));
+    }
+
+    function renderSkeleton() {
+      document.getElementById("cardList").innerHTML = [1,2,3,4].map(() => `
+        <div class="skeleton">
+          <div class="sk-img"></div>
+          <div class="sk-body">
+            <div class="sk-line w30"></div>
+            <div class="sk-line w55"></div>
+            <div class="sk-line w45"></div>
+            <div class="sk-line w75"></div>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderCards(list) {
+      const el = document.getElementById("cardList");
+      if (!list.length) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <div class="e-emoji">🚌</div>
+            <h3>No transports found</h3>
+            <p>Try adjusting your filters or search query.</p>
+          </div>`;
+        return;
+      }
+      el.innerHTML = list.map(t => `
+        <div class="t-card">
+          <div class="card-img">
+            <img src="${imgFor(t.type)}" alt="${t.company}"
+                 onerror="this.style.background='#dde';" />
+            <span class="badge ${t.available ? 'badge-avail' : 'badge-unavail'}">
+              ${t.available ? 'Available' : 'Full'}
+            </span>
+            <button class="heart-btn ${liked.has(t.transport_id) ? 'liked' : ''}"
+                    id="hb-${t.transport_id}"
+                    onclick="toggleHeart(${t.transport_id})">♥</button>
+          </div>
+          <div class="card-body">
+            <span class="type-chip">${typeIcon(t.type)} ${typeLabel(t.type)}</span>
+            <div class="card-title">${t.class_type}</div>
+            <div class="card-co">${t.company}</div>
+            <div class="meta">
+              <div class="meta-row">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <b>${t.from_city}</b>&nbsp;→&nbsp;<b>${t.to_city}</b>
+              </div>
+              <div class="meta-row">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Departure&nbsp;<b>${t.departure_time}</b>
+              </div>
+              <div class="meta-row">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Seats Left&nbsp;<b>${t.capacity}</b>
+              </div>
+            </div>
+            <div class="card-foot">
+              <div>
+                <div class="price-lbl">Price per person</div>
+                <div class="price-val">${fmtPrice(t.price_per_person)}</div>
+              </div>
+              <button class="view-btn"
+                onclick="window.location.href='/hotel/hotel.html'"
+                View Details
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    function applyFilters() {
+      const search   = document.getElementById("searchInput").value.trim().toLowerCase();
+      const maxPrice = parseFloat(document.getElementById("maxPriceSelect").value) || Infinity;
+      const cls      = document.getElementById("classSelect").value; // exact DB value
+
+      const filtered = allData.filter(t => {
+        if (availOnly && !t.available) return false;
+        if (maxPrice < Infinity && t.price_per_person > maxPrice) return false;
+        // exact match — class_type in DB is "Standard", "Economy", "Business", "VIP", "Premium", "Luxury"
+        if (cls && t.class_type !== cls) return false;
+        if (search) {
+          const hay = [t.from_city, t.to_city, t.company, t.class_type, t.type]
+                        .join(" ").toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+      renderCards(filtered);
+    }
+
+    async function loadData() {
+      renderSkeleton();
+      try {
+        const res = await fetch("/api/transport/all");
+        if (!res.ok) throw new Error("non-200");
+        allData = await res.json();
+      } catch (e) {
+        console.warn("API unavailable — using demo data");
+        allData = DEMO;
+      }
+      applyFilters();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("availToggle").classList.toggle("off", !availOnly);
+      loadData();
+    });
+</script>
+</body>
+</html>

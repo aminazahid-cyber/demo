@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adventure Tourism</title>
+    <link rel="stylesheet" href="adventure.css" />
+</head>
+<body>
+<header class="navbar">
+    <div class="brand">
+        <strong>Explore Pakistan</strong>
+        <span>Adventure Awaits</span>
+    </div>
+
+    <nav>
+        <a href="../homescreen/index.html">Home</a>
+        <a href="tourist_places.html">Destinations</a>
+        <a class="active">Experiences</a>
+        <a>About Us</a>
+        <a>Guides</a>
+        <a>Contact</a>
+    </nav>
+
+    <button class="explore-btn">Explore Now</button>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="eyebrow">Adventure Tourism</p>
+        <h1>Explore <span>Beyond</span><br>Your Limits</h1>
+        <p class="subtitle">
+            Discover Pakistan's most breathtaking adventure destinations and create memories that last a lifetime.
+        </p>
+    </section>
+
+    <section id="places" class="places"></section>
+</main>
+
+<script>
+    const API = "http://localhost:8080/api/touristplace/category/Adventure";
+
+    const placeImages = {
+      "K2 Base Camp": "k2-basecamp.jpeg",
+      "Nanga Parbat": "nanga-parbat.jpeg",
+      "Khunjerab Pass": "khunjrab-pass.jpeg"
+    };
+
+    async function loadAdventurePlaces() {
+      try {
+        const response = await fetch(API);
+        const places = await response.json();
+        const visiblePlaces = places.filter(place => placeImages[place.name]);
+showPlaces(visiblePlaces);
+      } catch (error) {
+        console.log(error);
+        document.getElementById("places").innerHTML =
+          "<p class='error'>Could not load adventure places. Please start your backend.</p>";
+      }
+    }
+
+    function showPlaces(places) {
+      const container = document.getElementById("places");
+
+      if (!places || places.length === 0) {
+        container.innerHTML = "<p class='error'>No adventure places found.</p>";
+        return;
+      }
+
+      container.innerHTML = places.map(place => {
+        const img = placeImages[place.name] || "k2-basecamp.jpeg";
+
+        return `
+          <article class="place-card">
+            <div class="place-image">
+              <img src="${img}" alt="${place.name}">
+              <button class="heart">♡</button>
+            </div>
+
+            <div class="place-info">
+              <span class="tag">${place.category}</span>
+
+              <h2>${place.name}</h2>
+
+              <p class="location">📍 ${place.city}</p>
+
+              <div class="facts">
+                <div>
+                  <small>Ticket Price</small>
+                  <strong>${place.ticketprice == 0 ? "Free" : "PKR " + place.ticketprice}</strong>
+                </div>
+
+                <div>
+                  <small>Ratings</small>
+                  <strong>⭐ ${place.ratings}</strong>
+                </div>
+
+                <div>
+                  <small>Best Season</small>
+                  <strong>${place.bestSeason}</strong>
+                </div>
+
+                <div>
+                  <small>Availability</small>
+                 available
+                </div>
+              </div>
+
+              <p class="description">${place.description}</p>
+
+              <a href="/transport/transport.html" class="details">Details <span>→</span></a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    loadAdventurePlaces();
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Adventure Places</title>
+    <link rel="stylesheet" href="adminadventure.css">
+</head>
+<body>
+<header class="header">
+    <div class="brand">
+        <div class="logo"></div>
+        <div>
+            <h2>Explore Pakistan</h2>
+            <p>Adventure Awaits</p>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <a class="active" href="adminadventure.html">Adventure Places</a>
+        <button type="button" onclick="openAddForm()">Add New Place</button>
+    </nav>
+
+    <div class="admin">
+        <div class="bell">!<span>3</span></div>
+        <div class="avatar"></div>
+        <div>
+            <h3>Admin User</h3>
+            <p>Super Admin</p>
+        </div>
+        <b>v</b>
+    </div>
+</header>
+
+<section class="hero">
+    <div>
+        <h1>Manage Adventure Places</h1>
+        <p>Add, edit or delete adventure destinations. Changes will reflect on the website.</p>
+    </div>
+
+    <button class="add-btn" type="button" onclick="openAddForm()">
+        <span>+</span>Add New Place
+    </button>
+</section>
+
+<main class="places" id="places"></main>
+
+<div class="popup" id="addPopup">
+    <form class="place-form" onsubmit="addPlace(event)">
+        <h2>Add Adventure Place</h2>
+
+        <label>Name <input type="text" id="add_name" required></label>
+        <label>City <input type="text" id="add_city" required></label>
+        <label>Ticket Price <input type="number" id="add_ticketprice" required></label>
+        <label>Rating <input type="number" step="0.1" id="add_ratings" required></label>
+        <label>Best Season <input type="text" id="add_bestSeason" required></label>
+
+        <label>Image
+            <select id="add_imageUrl">
+                <option value="k2-basecamp.jpeg">k2-basecamp.jpeg</option>
+                <option value="nanga-parbat.jpeg">nanga-parbat.jpeg</option>
+                <option value="khunjrab-pass.jpeg">khunjrab-pass.jpeg</option>
+            </select>
+        </label>
+
+        <label>Description <textarea id="add_description" rows="4" required></textarea></label>
+
+        <label class="check-row">
+            <input type="checkbox" id="add_available" checked>
+            Available
+        </label>
+
+        <div class="form-actions">
+            <button type="button" onclick="closeAddForm()">Cancel</button>
+            <button type="submit">Save Place</button>
+        </div>
+    </form>
+</div>
+
+<div class="popup" id="editPopup">
+    <form class="place-form" onsubmit="updatePlace(event)">
+        <h2>Edit Adventure Place</h2>
+
+        <input type="hidden" id="edit_place_id">
+        <input type="hidden" id="edit_category">
+        <label>Image
+            <select id="edit_imageUrl">
+                <option value="k2-basecamp.jpeg">k2-basecamp.jpeg</option>
+                <option value="nanga-parbat.jpeg">nanga-parbat.jpeg</option>
+                <option value="khunjrab-pass.jpeg">khunjrab-pass.jpeg</option>
+            </select>
+        </label>
+
+        <label>Name <input type="text" id="edit_name" required></label>
+        <label>City <input type="text" id="edit_city" required></label>
+        <label>Ticket Price <input type="number" id="edit_ticketprice" required></label>
+        <label>Rating <input type="number" step="0.1" id="edit_ratings" required></label>
+        <label>Best Season <input type="text" id="edit_bestSeason" required></label>
+        <label>Description <textarea id="edit_description" rows="4" required></textarea></label>
+
+        <label class="check-row">
+            <input type="checkbox" id="edit_available">
+            Available
+        </label>
+
+        <div class="form-actions">
+            <button type="button" onclick="closeEditForm()">Cancel</button>
+            <button type="submit">Save Changes</button>
+        </div>
+    </form>
+</div>
+<script>
+    const API_BASE = "http://localhost:8080/api/touristplace";
+let currentPlaces = [];
+let editingId = null;
+
+async function loadPlaces() {
+    const response = await fetch(API_BASE + "/category/Adventure");
+    currentPlaces = await response.json();
+    renderPlaces(currentPlaces);
+}
+
+function renderPlaces(places) {
+    document.getElementById("places").innerHTML = places.map((place, index) => `
+        <article class="place-row">
+          <img class="place-img" src="${getImage(place)}" alt="${place.name}">
+          <div class="place-card">
+            <div>
+              <span class="tag ${getTag(place) === "SCENIC DRIVE" ? "blue" : ""}">${getTag(place)}</span>
+              <h2>${place.name}</h2>
+              <p class="location"><span></span>${place.city}</p>
+              <div class="stats">
+                <div><p>Ticket Price</p><h4>PKR ${Number(place.ticketprice || 0).toLocaleString()}</h4></div>
+                <div><p>Rating</p><h4><span class="star">*</span> ${Number(place.ratings || 0).toFixed(1)}</h4></div>
+                <div><p>Best Season</p><h4>${place.bestSeason || "-"}</h4></div>
+                <div>
+                  <p>Availability</p>
+                  <h4 class="${getAvailability(place) ? "available" : "unavailable"}">
+                    <i></i>${getAvailability(place) ? "Available" : "Not Available"}
+                  </h4>
+                </div>
+              </div>
+              <p class="desc">${place.description || ""}</p>
+            </div>
+            <div class="actions">
+              <button class="edit-btn" type="button" onclick="openEditForm(${index})">Edit</button>
+              <button class="delete-btn" type="button" onclick="deletePlace(${place.place_id})">Delete</button>
+            </div>
+          </div>
+        </article>
+    `).join("");
+}
+
+function openAddForm() {
+    document.getElementById("addPopup").style.display = "flex";
+}
+
+function closeAddForm() {
+    document.getElementById("addPopup").style.display = "none";
+}
+
+async function addPlace(event) {
+    event.preventDefault();
+
+    const place = {
+        name: document.getElementById("add_name").value,
+        city: document.getElementById("add_city").value,
+        ticketprice: Number(document.getElementById("add_ticketprice").value),
+        ratings: Number(document.getElementById("add_ratings").value),
+        description: document.getElementById("add_description").value,
+        category: "Adventure",
+        bestSeason: document.getElementById("add_bestSeason").value,
+        isAvailable: document.getElementById("add_available").checked,
+        imageUrl: document.getElementById("add_imageUrl").value
+    };
+
+    const response = await fetch(API_BASE + "/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(place)
+    });
+
+    const added = await response.json();
+    if (added === true) {
+        closeAddForm();
+        loadPlaces();
+    } else {
+        alert("Failed to add place.");
+    }
+}
+
+function openEditForm(index) {
+    const place = currentPlaces[index];
+    editingId = place.place_id;
+
+    document.getElementById("edit_name").value = place.name || "";
+    document.getElementById("edit_city").value = place.city || "";
+    document.getElementById("edit_ticketprice").value = place.ticketprice || 0;
+    document.getElementById("edit_ratings").value = place.ratings || 0;
+    document.getElementById("edit_bestSeason").value = place.bestSeason || "";
+    document.getElementById("edit_description").value = place.description || "";
+    document.getElementById("edit_available").checked = getAvailability(place);
+    document.getElementById("edit_category").value = place.category || "";
+    document.getElementById("edit_imageUrl").value = place.imageUrl || "k2-basecamp.jpeg"; // ADD THIS LINE
+
+    document.getElementById("editPopup").style.display = "flex";
+}
+
+function closeEditForm() {
+    document.getElementById("editPopup").style.display = "none";
+}
+
+async function updatePlace(event) {
+    event.preventDefault();
+
+    const currentPlace = currentPlaces.find(p => p.place_id == editingId); // == instead of ===
+
+    if (!currentPlace) {
+        alert("Error: Could not find place. Please close and try again.");
+        return;
+    }
+
+    const place = {
+        name: document.getElementById("edit_name").value,
+        city: document.getElementById("edit_city").value,
+        ticketprice: Number(document.getElementById("edit_ticketprice").value),
+        ratings: Number(document.getElementById("edit_ratings").value),
+        description: document.getElementById("edit_description").value,
+        category: document.getElementById("edit_category").value,
+        bestSeason: document.getElementById("edit_bestSeason").value,
+        isAvailable: document.getElementById("edit_available").checked,
+        imageUrl: document.getElementById("edit_imageUrl").value
+    };
+
+    console.log("Sending JSON:", JSON.stringify(place));
+    console.log("Editing ID:", editingId);
+
+    const response = await fetch(API_BASE + "/edit/" + editingId, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(place)
+    });
+
+    const updated = await response.json();
+
+    if (updated === true) {
+        closeEditForm();
+        editingId = null;
+        loadPlaces();
+    } else {
+        alert("Place was not updated. ID sent was: " + editingId);
+    }
+}
+async function deletePlace(id) {
+    if (!confirm("Are you sure you want to delete this place?")) return;
+
+    const response = await fetch(API_BASE + "/delete/" + id, {
+        method: "DELETE"
+    });
+
+    const deleted = await response.json();
+
+    if (deleted === true) {
+        loadPlaces();
+    } else {
+        alert("Place was not deleted.");
+    }
+}
+
+function getAvailability(place) {
+    return place.isAvailable === true || place.isAvailable === "true";
+}
+
+function getImage(place) {
+    const name = String(place.name || "").toLowerCase();
+    if (name.includes("nanga")) return "nanga-parbat.jpeg";
+    if (name.includes("khun")) return "khunjrab-pass.jpeg";
+    return "k2-basecamp.jpeg";
+}
+
+function getTag(place) {
+    return String(place.name || "").toLowerCase().includes("khun") ? "SCENIC DRIVE" : "TREKKING";
+}
+
+loadPlaces();
+</script>
+</body>
+</html>

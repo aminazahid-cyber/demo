@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Tourism Pakistan – Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --green:   #1a9e6e;
+          --green-light: #e8f7f1;
+          --green-dark:  #137a54;
+          --blue-dark:   #0d1b2a;
+          --sidebar-w:   220px;
+          --radius:      12px;
+          --shadow:      0 2px 12px rgba(0,0,0,.08);
+          --border:      #e5e9ef;
+          --text:        #1a1f2e;
+          --muted:       #6b7280;
+          --confirmed-bg:#e6f9f1; --confirmed-fg:#0d7a4e;
+          --pending-bg:  #fff8e6;  --pending-fg:  #b07800;
+          --cancelled-bg:#fdeaea;  --cancelled-fg:#b91c1c;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; color: var(--text); display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+          width: var(--sidebar-w); background: #fff; border-right: 1px solid var(--border);
+          display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100;
+        }
+        .sidebar-logo { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+        .sidebar-logo .logo-icon { display: flex; align-items: center; gap: 8px; }
+        .sidebar-logo .logo-icon svg { color: var(--green); }
+        .sidebar-logo .brand { font-size: 15px; font-weight: 700; line-height: 1.2; }
+        .sidebar-logo .tagline { font-size: 11px; color: var(--muted); }
+        .sidebar-menu { flex: 1; padding: 12px 0; overflow-y: auto; }
+        .menu-item {
+          display: flex; align-items: center; gap: 10px; padding: 10px 18px;
+          font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer;
+          border-radius: 0; transition: all .15s; text-decoration: none;
+        }
+        .menu-item:hover { color: var(--green); background: var(--green-light); }
+        .menu-item.active { color: var(--green); background: var(--green-light); font-weight: 600; }
+        .menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .sidebar-hamburger { display: none; padding: 10px 18px; cursor: pointer; }
+        .sidebar-user {
+          padding: 14px 18px; border-top: 1px solid var(--border);
+          display: flex; align-items: center; gap: 10px;
+        }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--green); font-size: 14px; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-size: 13px; font-weight: 600; }
+        .user-email { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ── MAIN ── */
+        .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+
+        /* ── HERO ── */
+        .hero {
+          position: relative; min-height: 280px; background: var(--blue-dark);
+          display: flex; align-items: stretch; overflow: hidden;
+        }
+        .hero-img { width: 48%; object-fit: cover; display: block; }
+        .hero-img-placeholder {
+          width: 48%; background: linear-gradient(135deg,#1b3a2f,#0d4a38);
+          display: flex; align-items: center; justify-content: center; color: #fff3; font-size: 13px;
+        }
+        .hero-content { flex: 1; padding: 36px 40px; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; letter-spacing: .5px; width: fit-content; margin-bottom: 14px; }
+        .hero-title { font-size: 28px; font-weight: 700; margin-bottom: 10px; line-height: 1.25; }
+        .hero-meta { display: flex; align-items: center; gap: 16px; font-size: 13px; color: rgba(255,255,255,.75); margin-bottom: 14px; flex-wrap: wrap; }
+        .hero-desc { font-size: 14px; color: rgba(255,255,255,.8); line-height: 1.6; margin-bottom: 18px; max-width: 380px; }
+        .hero-price-label { font-size: 12px; color: rgba(255,255,255,.6); }
+        .hero-price { font-size: 26px; font-weight: 700; }
+        .hero-price span { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.6); }
+        .star { color: #f5c518; }
+
+        /* ── CONTENT AREA ── */
+        .content { padding: 28px 32px; display: flex; flex-direction: column; gap: 28px; }
+
+        /* ── CARD ── */
+        .card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; }
+
+        /* ── BOOKING FORM ── */
+        .form-header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+        .form-icon { width: 40px; height: 40px; background: var(--green-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--green); }
+        .form-title { font-size: 18px; font-weight: 700; }
+        .form-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 22px; margin-left: 52px; }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; gap: 16px; margin-bottom: 20px; align-items: end; }
+        .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+        .input-wrap { position: relative; }
+        .input-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 16px; height: 16px; pointer-events: none; }
+        .input-wrap input, .input-wrap select {
+          width: 100%; padding: 10px 12px 10px 34px;
+          border: 1.5px solid var(--border); border-radius: 8px;
+          font-size: 13.5px; font-family: inherit; color: var(--text);
+          background: #fff; outline: none; transition: border-color .15s;
+          appearance: none;
+        }
+        .input-wrap input:focus, .input-wrap select:focus { border-color: var(--green); }
+        .input-wrap select { padding-right: 28px; cursor: pointer; }
+        .select-arrow { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+
+        /* counter */
+        .counter { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .counter-icon { padding: 10px 10px; border-right: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; }
+        .counter-val { flex: 1; text-align: center; font-size: 14px; font-weight: 600; }
+        .counter-btn { background: none; border: none; cursor: pointer; padding: 10px 12px; font-size: 18px; color: var(--muted); transition: color .15s; line-height: 1; }
+        .counter-btn:hover { color: var(--green); }
+
+        /* guide toggle */
+        .toggle-group { display: flex; gap: 8px; }
+        .toggle-btn {
+          flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border);
+          font-size: 13.5px; font-weight: 500; cursor: pointer; background: #fff;
+          display: flex; align-items: center; justify-content: center; gap: 6px;
+          transition: all .15s; color: var(--muted);
+        }
+        .toggle-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 600; }
+
+        /* total price box */
+        .total-box { background: var(--green-light); border: 1.5px solid #a8e0cc; border-radius: 10px; padding: 14px 16px; }
+        .total-label { font-size: 12px; color: var(--green-dark); font-weight: 600; margin-bottom: 4px; }
+        .total-amount { font-size: 22px; font-weight: 700; color: var(--green-dark); display: flex; align-items: center; gap: 6px; }
+        .total-amount span { font-size: 12px; font-weight: 400; color: var(--green); }
+
+        /* book button */
+        .btn-book {
+          width: 100%; padding: 16px; background: linear-gradient(135deg, var(--green), #1db87e);
+          color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+          cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+          letter-spacing: .3px; transition: opacity .15s; margin-bottom: 10px;
+        }
+        .btn-book:hover { opacity: .92; }
+        .secure-note { text-align: center; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        /* ── SEARCH BAR ── */
+        .search-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .search-label { font-size: 15px; font-weight: 700; white-space: nowrap; min-width: 110px; }
+        .search-input-wrap { position: relative; flex: 1; min-width: 150px; }
+        .search-input-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 15px; }
+        .search-input-wrap input, .search-input-wrap select {
+          width: 100%; padding: 9px 10px 9px 32px;
+          border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px;
+          font-family: inherit; outline: none; transition: border-color .15s; background: #fff; appearance: none;
+        }
+        .search-input-wrap input:focus, .search-input-wrap select:focus { border-color: var(--green); }
+        .btn-search {
+          padding: 9px 18px; background: var(--green); color: #fff; border: none;
+          border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+          display: flex; align-items: center; gap: 6px; white-space: nowrap;
+        }
+        .btn-search:hover { background: var(--green-dark); }
+
+        /* ── MY BOOKINGS ── */
+        .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+        .section-title { font-size: 18px; font-weight: 700; }
+        .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; margin-left: 34px; }
+        .bookings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .booking-card { border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .booking-card-top { display: flex; gap: 0; }
+        .booking-img-wrap { position: relative; width: 130px; flex-shrink: 0; }
+        .booking-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .booking-img-placeholder { width: 130px; height: 100%; min-height: 130px; background: linear-gradient(135deg,#c8e6d8,#a0d4bc); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+        .status-badge {
+          position: absolute; top: 8px; left: 8px;
+          padding: 3px 8px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
+        }
+        .status-badge.confirmed { background: var(--confirmed-fg); color: #fff; }
+        .status-badge.pending   { background: var(--pending-fg);   color: #fff; }
+        .status-badge.cancelled { background: var(--cancelled-fg); color: #fff; }
+
+        .booking-info { padding: 14px 16px; flex: 1; }
+        .booking-id-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .booking-id-label { font-size: 11px; color: var(--muted); }
+        .booking-id-val { font-size: 16px; font-weight: 700; }
+        .status-chip { display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .status-chip.confirmed { background: var(--confirmed-bg); color: var(--confirmed-fg); }
+        .status-chip.pending   { background: var(--pending-bg);   color: var(--pending-fg); }
+        .status-chip.cancelled { background: var(--cancelled-bg); color: var(--cancelled-fg); }
+
+        .detail-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+        .detail-row svg { width: 13px; height: 13px; color: var(--green); flex-shrink: 0; }
+        .detail-row .detail-label { min-width: 72px; }
+        .detail-row .detail-val { font-weight: 600; color: var(--text); }
+        .detail-row .price-val { font-weight: 700; color: var(--green); font-size: 13px; }
+
+        .booking-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+        .btn-view, .btn-cancel {
+          padding: 11px; border: none; background: none; cursor: pointer;
+          font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
+          transition: background .12s;
+        }
+        .btn-view { color: var(--text); border-right: 1px solid var(--border); }
+        .btn-view:hover { background: #f5f7fa; }
+        .btn-cancel { color: #e53935; }
+        .btn-cancel:hover { background: #fdeaea; }
+
+        /* cancel note */
+        .cancel-note { display: flex; align-items: center; gap: 8px; background: var(--green-light); border-radius: 8px; padding: 12px 16px; font-size: 12.5px; color: var(--green-dark); font-weight: 500; }
+
+        /* toast */
+        .toast {
+          position: fixed; bottom: 24px; right: 24px; background: #1a1f2e; color: #fff;
+          padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500;
+          box-shadow: 0 4px 20px rgba(0,0,0,.25); z-index: 999; display: none;
+          align-items: center; gap: 8px; max-width: 320px;
+        }
+        .toast.show { display: flex; animation: slideUp .25s ease; }
+        .toast.success { border-left: 4px solid var(--green); }
+        .toast.error   { border-left: 4px solid #e53935; }
+        @keyframes slideUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+        /* modal */
+        .modal-overlay {
+          position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200;
+          display: flex; align-items: center; justify-content: center; padding: 20px; display: none;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal { background: #fff; border-radius: 14px; padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,.18); }
+        .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 18px; }
+        .modal-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+        .modal-row:last-of-type { border-bottom: none; }
+        .modal-row .lbl { color: var(--muted); }
+        .modal-row .val { font-weight: 600; }
+        .modal-close { margin-top: 18px; width: 100%; padding: 12px; background: var(--green); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+        /* loading spinner */
+        .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* empty state */
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+        .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: .35; }
+
+
+        /* debug panel */
+        .debug-panel { position:fixed; bottom:0; left:var(--sidebar-w); right:0; background:#1a1f2e; color:#a0f0c0; font-family:monospace; font-size:11px; max-height:160px; overflow-y:auto; padding:8px 14px; z-index:500; border-top:2px solid #2a9e6e; display:none; }
+        .debug-panel.open { display:block; }
+        .debug-toggle { position:fixed; bottom:10px; left:calc(var(--sidebar-w) + 10px); background:#1a1f2e; color:#a0f0c0; border:1px solid #2a9e6e; border-radius:6px; padding:5px 10px; font-size:11px; cursor:pointer; z-index:501; font-family:monospace; }
+        .debug-line.err { color:#f87171; }
+        .debug-line.ok  { color:#a0f0c0; }
+        /* scrollbar */
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #f1f1f1; } ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v13l-9 4-9-4z"/><path d="M12 3v18M3 7l9 4 9-4"/></svg>
+            <div>
+                <div class="brand">Tourism<br>Pakistan</div>
+            </div>
+        </div>
+        <div class="tagline" style="margin-top:4px">Explore. Experience. Enjoy</div>
+    </div>
+    <nav class="sidebar-menu">
+        <a class="menu-item active" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Dashboard
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Destinations
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Packages
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            My Bookings
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            Wishlist
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Reviews
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+        </a>
+        <a class="menu-item" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+            Settings
+        </a>
+    </nav>
+    <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">AK</div>
+        <div class="user-info">
+            <div class="user-name" id="userName">Ali Khan</div>
+            <div class="user-email" id="userEmail">ali.khan@gmail.com</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-img-placeholder">
+            <img id="heroImg" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&auto=format&fit=crop" alt="Hunza Valley" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'"/>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">⭐ TOP RATED</div>
+            <div class="hero-title">Hunza Valley Adventure</div>
+            <div class="hero-meta">
+                <span>⭐ 4.9 (128 Reviews)</span>
+                <span>|</span>
+                <span>5 Days / 4 Nights</span>
+            </div>
+            <div class="hero-desc">Explore the breathtaking beauty of Hunza Valley with comfortable stay, transport and a professional tour guide.</div>
+            <div class="hero-price-label">From</div>
+            <div class="hero-price">Rs 35,000 <span>/ per person</span></div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- BOOKING FORM -->
+        <div class="card">
+            <div class="form-header">
+                <div class="form-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="form-title">Create Your Booking</div>
+            </div>
+            <div class="form-subtitle">Fill in the details below to book your trip</div>
+
+            <div class="form-grid" style="grid-template-columns: repeat(4,1fr); grid-template-rows: auto auto;">
+                <!-- Place -->
+                <div class="field">
+                    <label>Select Place</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <select id="placeSelect" onchange="onPlaceChange()">
+                            <option value="">Select a place</option>
+                        </select>
+                        <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+                <!-- Travel Date -->
+                <div class="field">
+                    <label>Travel Date</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <input type="date" id="travelDate" placeholder="Select travel date"/>
+                    </div>
+                </div>
+                <!-- Persons -->
+                <div class="field">
+                    <label>Number of Persons</label>
+                    <div class="counter">
+                        <div class="counter-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <button class="counter-btn" onclick="changeCount('persons',-1)">−</button>
+                        <span class="counter-val" id="personsVal">1</span>
+                        <button class="counter-btn" onclick="changeCount('persons',1)">+</button>
+                    </div>
+                </div>
+                <!-- Hotel -->
+                <div class="field">
+                    <label>Select Hotel</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <select id="hotelSelect">
+                            <option value="">Select a hotel</option>
+                        </select>
+                        <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+                <!-- Transport -->
+                <div class="field">
+                    <label>Select Transport</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 4v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                        <select id="transportSelect">
+                            <option value="">Select transport</option>
+                        </select>
+                        <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <!-- Guide -->
+                <div class="field">
+                    <label>Need Tour Guide?</label>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" id="guideYes" onclick="setGuide(true)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            Yes
+                        </button>
+                        <button class="toggle-btn" id="guideNo" onclick="setGuide(false)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            No
+                        </button>
+                    </div>
+                </div>
+                <!-- Nights -->
+                <div class="field">
+                    <label>Number of Nights</label>
+                    <div class="counter">
+                        <div class="counter-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                        </div>
+                        <button class="counter-btn" onclick="changeCount('nights',-1)">−</button>
+                        <span class="counter-val" id="nightsVal">1</span>
+                        <button class="counter-btn" onclick="changeCount('nights',1)">+</button>
+                    </div>
+                </div>
+                <!-- Empty spacer -->
+                <div></div>
+                <!-- Total price -->
+                <div class="field">
+                    <label>Total Price</label>
+                    <div class="total-box">
+                        <div class="total-label">Total Price</div>
+                        <div class="total-amount">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                            <span id="totalPrice">Rs 35,000</span>
+                            <span>/ total</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-book" id="bookBtn" onclick="submitBooking()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                BOOK NOW
+            </button>
+            <div class="secure-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                Your booking is safe and secure
+            </div>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="card" style="padding:20px 28px;">
+            <div class="search-bar">
+                <div class="search-label">Search Your<br>Bookings</div>
+                <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="searchId" placeholder="Search by Booking ID"/>
+                </div>
+                <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <input type="date" id="searchDate" placeholder="Search by Travel Date"/>
+                </div>
+                <div class="search-input-wrap" style="max-width:150px">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/></svg>
+                    <select id="searchStatus">
+                        <option value="">All Status</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <button class="btn-search" onclick="searchBookings()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <!-- MY BOOKINGS -->
+        <div class="card">
+            <div class="section-header">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <div class="section-title">My Bookings</div>
+            </div>
+            <div class="section-sub">View and manage your bookings</div>
+            <div class="bookings-grid" id="bookingsGrid">
+                <div class="empty-state" style="grid-column:1/-1">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <div style="font-size:14px;font-weight:600;margin-bottom:4px">Loading bookings...</div>
+                </div>
+            </div>
+            <div class="cancel-note" style="margin-top:18px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                You can cancel your booking anytime before the travel date.
+            </div>
+        </div>
+
+    </div><!-- /content -->
+</main><!-- /main -->
+
+<!-- VIEW DETAILS MODAL -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal">
+        <div class="modal-title">Booking Details</div>
+        <div id="modalBody"></div>
+        <button class="modal-close" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+    // ── CONFIG ──────────────────────────────────────────────
+    const API = 'http://localhost:8080/api';
+    const LOGGED_IN_USER_ID = 1;  // change to logged-in user's ID
+    const BASE_PRICE = 35000;
+    let PLACE_ID     = 1;         // updated when user picks a place from dropdown
+
+    // ── STATE ──────────────────────────────────────────────
+    let persons = 1, nights = 1, withGuide = true;
+    let allBookings = [];
+
+    // ── INIT ───────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPlaces();
+      loadHotels();
+      loadTransports();
+      loadBookings();
+      updateTotal();
+    });
+
+    // ── DROPDOWN DATA ──────────────────────────────────────
+    // ── LOAD PLACES ────────────────────────────────────────
+    async function loadPlaces() {
+      const sel = document.getElementById('placeSelect');
+      try {
+        const r = await fetch(`${API}/touristplace/all`);
+        if (!r.ok) throw new Error('status ' + r.status);
+        const places = await r.json();
+        places.forEach(p => {
+          const o = document.createElement('option');
+          // Try common field name patterns for place_id and name
+          o.value = p.place_id ?? p.placeId ?? p.id;
+          o.textContent = p.place_name ?? p.placeName ?? p.name ?? ('Place ' + o.value);
+          sel.appendChild(o);
+        });
+        dbg('Loaded ' + places.length + ' places');
+      } catch(e) {
+        dbg('Places endpoint failed (' + e.message + ') — using manual ID entry', 'err');
+        // Fallback: free-text input so user can type the place_id
+        sel.parentElement.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <input type="number" id="placeSelect" min="1" placeholder="Enter Place ID (number)"
+            oninput="PLACE_ID = parseInt(this.value,10)||0"
+            style="padding-left:34px"/>`;
+      }
+    }
+
+    function onPlaceChange() {
+      const val = parseInt(document.getElementById('placeSelect').value, 10);
+      PLACE_ID = isNaN(val) ? 0 : val;
+      dbg('Place selected: PLACE_ID = ' + PLACE_ID);
+    }
+
+    async function loadHotels() {
+      try {
+        const r = await fetch(`${API}/hotel/all`);
+        if (!r.ok) throw new Error();
+        const hotels = await r.json();
+        const sel = document.getElementById('hotelSelect');
+        hotels.forEach(h => {
+          const o = document.createElement('option');
+          o.value = h.hotel_id || h.hotelId || h.id;
+          o.textContent = h.hotel_name || h.hotelName || h.name;
+          sel.appendChild(o);
+        });
+      } catch {
+        // If hotel endpoint not available, add sample options
+        const sel = document.getElementById('hotelSelect');
+        [['1','Eagle Nest Hotel'],['2','Serena Hunza'],['3','Hunza Baltit Inn']].forEach(([v,t]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o);
+        });
+      }
+    }
+
+    async function loadTransports() {
+      try {
+        const r = await fetch(`${API}/transport/all`);
+        if (!r.ok) throw new Error();
+        const list = await r.json();
+        const sel = document.getElementById('transportSelect');
+        list.forEach(t => {
+          const o = document.createElement('option');
+          o.value = t.transport_id || t.transportId || t.id;
+          o.textContent = t.transport_type || t.type || t.name;
+          sel.appendChild(o);
+        });
+      } catch {
+        const sel = document.getElementById('transportSelect');
+        [['1','Private Car'],['2','Van / Coaster'],['3','Bus']].forEach(([v,t]) => {
+          const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o);
+        });
+      }
+    }
+
+    // ── COUNTER ────────────────────────────────────────────
+    function changeCount(type, delta) {
+      if (type === 'persons') {
+        persons = Math.max(1, persons + delta);
+        document.getElementById('personsVal').textContent = persons;
+      } else {
+        nights = Math.max(1, nights + delta);
+        document.getElementById('nightsVal').textContent = nights;
+      }
+      updateTotal();
+    }
+
+    function setGuide(val) {
+      withGuide = val;
+      document.getElementById('guideYes').classList.toggle('active', val);
+      document.getElementById('guideNo').classList.toggle('active', !val);
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const guideExtra = withGuide ? 5000 : 0;
+      const total = (BASE_PRICE + guideExtra) * persons * nights;
+      document.getElementById('totalPrice').textContent = 'Rs ' + total.toLocaleString('en-PK');
+    }
+
+    // ── SUBMIT BOOKING ──────────────────────────────────────
+    async function submitBooking() {
+      const travelDate  = document.getElementById('travelDate').value;
+      const hotelIdRaw  = document.getElementById('hotelSelect').value;
+      const transIdRaw  = document.getElementById('transportSelect').value;
+
+      // --- Validate all fields FIRST before touching parseInt ---
+      if (!PLACE_ID || PLACE_ID <= 0) return showToast('Please select a place / destination.', 'error');
+      if (!travelDate)   return showToast('Please select a travel date.', 'error');
+      if (!hotelIdRaw)   return showToast('Please select a hotel.', 'error');
+      if (!transIdRaw)   return showToast('Please select transport.', 'error');
+      if (new Date(travelDate) <= new Date()) return showToast('Travel date must be a future date.', 'error');
+
+      // --- Parse to INT safely — these MUST be integers, never NaN/null ---
+      const hotelId    = parseInt(hotelIdRaw, 10);
+      const transportId = parseInt(transIdRaw, 10);
+
+      if (isNaN(hotelId) || hotelId <= 0)     return showToast('Invalid hotel selection.', 'error');
+      if (isNaN(transportId) || transportId <= 0) return showToast('Invalid transport selection.', 'error');
+
+      const guideExtra = withGuide ? 5000 : 0;
+      const total      = (BASE_PRICE + guideExtra) * persons * nights;
+      const today      = new Date().toISOString().split('T')[0];
+
+      // CRITICAL: All primitive int fields in booking.java CANNOT be null.
+      // userid, hotel_id, transport_id, no_of_persons, nu_of_nights must be plain integers.
+      // placeid is Integer (nullable) so it's fine.
+      // booking_date and travel_date must be "YYYY-MM-DD" strings for LocalDate.
+      const payload = {
+        userid:        LOGGED_IN_USER_ID,   // int — must not be null
+        placeid:       PLACE_ID,            // Integer — nullable ok
+        booking_date:  today,               // LocalDate ← "YYYY-MM-DD"
+        travel_date:   travelDate,          // LocalDate ← "YYYY-MM-DD"
+        no_of_persons: persons,             // int — already a JS number
+        total_price:   total,               // double — fine
+        status:        'pending',           // String — fine
+        hotel_id:      hotelId,             // int — parsed above
+        transport_id:  transportId,         // int — parsed above
+        nu_of_nights:  nights,              // int — already a JS number
+        with_guide:    withGuide            // boolean — fine
+      };
+
+      dbg('📤 Sending: ' + JSON.stringify(payload));
+      console.log('📤 Payload:', payload);
+
+      const btn = document.getElementById('bookBtn');
+      const origHTML = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> Booking...';
+      btn.disabled = true;
+
+      try {
+        const r = await fetch(`${API}/booking/add`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const responseText = await r.text();
+        dbg('📥 HTTP ' + r.status + ' → ' + responseText, r.status === 200 ? 'ok' : 'err');
+        console.log('Response:', r.status, responseText);
+
+        if (r.status !== 200) {
+          showToast('Server error ' + r.status + ': ' + responseText.substring(0, 120), 'error');
+          return;
+        }
+
+        const ok = responseText.trim() === 'true';
+        if (ok) {
+          showToast('Booking created successfully! 🎉', 'success');
+          document.getElementById('travelDate').value = '';
+          document.getElementById('hotelSelect').value = '';
+          document.getElementById('transportSelect').value = '';
+          persons = 1; nights = 1; withGuide = true;
+          document.getElementById('personsVal').textContent = '1';
+          document.getElementById('nightsVal').textContent = '1';
+          setGuide(true);
+          updateTotal();
+          await loadBookings();
+        } else {
+          dbg('❌ Backend returned false — SQL likely failed. Check Spring Boot console.', 'err');
+          showToast('Insert failed. Check Spring Boot console for SQL error (likely a foreign key issue).', 'error');
+        }
+      } catch (e) {
+        dbg('❌ Fetch error: ' + e.message, 'err');
+        showToast('Cannot reach server. Is Spring Boot running on :8080?', 'error');
+      } finally {
+        btn.innerHTML = origHTML;
+        btn.disabled = false;
+      }
+    }
+
+    // ── LOAD BOOKINGS ───────────────────────────────────────
+    async function loadBookings() {
+      try {
+        const r = await fetch(`${API}/booking/user/${LOGGED_IN_USER_ID}`);
+        console.log('📋 loadBookings status:', r.status);
+        const text = await r.text();
+        console.log('📋 loadBookings raw response:', text);
+        dbg('GET /booking/user/' + LOGGED_IN_USER_ID + ' → ' + r.status + ' : ' + text.substring(0,120), r.status===200?'ok':'err');
+        allBookings = JSON.parse(text);
+        dbg('Loaded ' + allBookings.length + ' bookings');
+        renderBookings(allBookings);
+      } catch(e) {
+        console.error('❌ loadBookings error:', e);
+        dbg('❌ loadBookings failed: ' + e.message, 'err');
+        renderBookings([]);
+      }
+    }
+
+    function renderBookings(list) {
+      const grid = document.getElementById('bookingsGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">No bookings found</div>
+          <div style="font-size:12px">Create a new booking above to get started.</div>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = list.map((b, i) => bookingCard(b, i)).join('');
+    }
+
+    const PLACE_NAMES = { 1:'Hunza Valley', 2:'Skardu', 3:'Swat Valley', 4:'Murree', 5:'Naran' };
+    const PLACE_IMGS  = {
+      1:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=260&auto=format&fit=crop',
+      2:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=260&auto=format&fit=crop',
+      3:'https://images.unsplash.com/photo-1585409677983-0f6c41ca9c3b?w=260&auto=format&fit=crop'
+    };
+
+    function bookingCard(b, idx) {
+      const st  = (b.status || 'pending').toLowerCase();
+      const pid = b.placeid || 1;
+      const img = PLACE_IMGS[pid] || PLACE_IMGS[1];
+      const id  = 'BK' + String(b.bookingid).padStart(3,'0');
+      const dest = PLACE_NAMES[pid] || 'Destination';
+      const td  = b.travel_date || '—';
+      const guide = b.with_guide ? 'Yes' : 'No';
+      const price = 'Rs ' + Number(b.total_price).toLocaleString('en-PK');
+
+      const statusIcon = st === 'confirmed'
+        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+        : st === 'pending'
+        ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
+        : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+      const cap = st.charAt(0).toUpperCase() + st.slice(1);
+
+      return `
+    <div class="booking-card">
+      <div class="booking-card-top">
+        <div class="booking-img-wrap">
+          <img src="${img}" alt="${dest}" style="width:130px;height:140px;object-fit:cover;display:block" onerror="this.style.background='#c8e6d8'"/>
+          <span class="status-badge ${st}">${cap.toUpperCase()}</span>
+        </div>
+        <div class="booking-info">
+          <div class="booking-id-row">
+            <div>
+              <div class="booking-id-label">Booking ID</div>
+              <div class="booking-id-val">${id}</div>
+            </div>
+            <div class="status-chip ${st}">${statusIcon} ${cap}</div>
+          </div>
+          <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="detail-label">Destination</span><span class="detail-val">${dest}</span></div>
+          <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="detail-label">Travel Date</span><span class="detail-val">${td}</span></div>
+          <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="detail-label">Persons</span><span class="detail-val">${b.no_of_persons}</span></div>
+          <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="detail-label">Guide</span><span class="detail-val">${guide}</span></div>
+          <div class="detail-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="detail-label">Total Price</span><span class="price-val">${price}</span></div>
+        </div>
+      </div>
+      <div class="booking-actions">
+        <button class="btn-view" onclick="viewDetail(${b.bookingid})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View Details
+        </button>
+        <button class="btn-cancel" onclick="cancelBooking(${b.bookingid},'${st}','${td}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          Cancel Booking
+        </button>
+      </div>
+    </div>`;
+    }
+
+    // ── SEARCH ─────────────────────────────────────────────
+    async function searchBookings() {
+      const id     = document.getElementById('searchId').value.trim();
+      const date   = document.getElementById('searchDate').value;
+      const status = document.getElementById('searchStatus').value;
+
+      // Extract numeric id if user typed BK001 format
+      const numId = id.replace(/\D/g,'');
+
+      if (numId) {
+        try {
+          const r = await fetch(`${API}/booking/${numId}`);
+          const b = await r.json();
+          renderBookings(b ? [b] : []);
+        } catch { renderBookings([]); }
+        return;
+      }
+
+      if (date) {
+        try {
+          const r = await fetch(`${API}/booking/date/${date}`);
+          let list = await r.json();
+          if (status) list = list.filter(b => b.status?.toLowerCase() === status);
+          renderBookings(list);
+        } catch { renderBookings([]); }
+        return;
+      }
+
+      if (status) {
+        try {
+          const r = await fetch(`${API}/booking/status/${status}`);
+          const list = await r.json();
+          renderBookings(list.filter(b => b.userid === LOGGED_IN_USER_ID));
+        } catch { renderBookings([]); }
+        return;
+      }
+
+      // No filters → reload all
+      loadBookings();
+    }
+
+    // ── CANCEL ─────────────────────────────────────────────
+    async function cancelBooking(id, status, travelDate) {
+      if (status === 'cancelled') return showToast('This booking is already cancelled.', 'error');
+
+      // Check if travel date is in the future
+      if (travelDate && travelDate !== '—') {
+        const td = new Date(travelDate);
+        if (td <= new Date()) return showToast('Cannot cancel: travel date has already passed.', 'error');
+      }
+
+      if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+      try {
+        const r = await fetch(`${API}/booking/cancel/${id}`, { method: 'PUT' });
+        const ok = await r.json();
+        if (ok) {
+          showToast('Booking cancelled successfully.', 'success');
+          loadBookings();
+        } else {
+          showToast('Could not cancel booking.', 'error');
+        }
+      } catch {
+        showToast('Server error. Please try again.', 'error');
+      }
+    }
+
+    // ── VIEW DETAILS ────────────────────────────────────────
+    async function viewDetail(id) {
+      try {
+        const r = await fetch(`${API}/booking/${id}`);
+        const b = await r.json();
+        const pid = b.placeid || 1;
+        document.getElementById('modalBody').innerHTML = `
+          <div class="modal-row"><span class="lbl">Booking ID</span><span class="val">BK${String(b.bookingid).padStart(3,'0')}</span></div>
+          <div class="modal-row"><span class="lbl">Status</span><span class="val">${b.status}</span></div>
+          <div class="modal-row"><span class="lbl">Destination</span><span class="val">${PLACE_NAMES[pid] || pid}</span></div>
+          <div class="modal-row"><span class="lbl">Booking Date</span><span class="val">${b.booking_date}</span></div>
+          <div class="modal-row"><span class="lbl">Travel Date</span><span class="val">${b.travel_date}</span></div>
+          <div class="modal-row"><span class="lbl">Persons</span><span class="val">${b.no_of_persons}</span></div>
+          <div class="modal-row"><span class="lbl">Nights</span><span class="val">${b.nu_of_nights}</span></div>
+          <div class="modal-row"><span class="lbl">With Guide</span><span class="val">${b.with_guide ? 'Yes' : 'No'}</span></div>
+          <div class="modal-row"><span class="lbl">Hotel ID</span><span class="val">${b.hotel_id}</span></div>
+          <div class="modal-row"><span class="lbl">Transport ID</span><span class="val">${b.transport_id}</span></div>
+          <div class="modal-row"><span class="lbl">Total Price</span><span class="val" style="color:var(--green);font-weight:700">Rs ${Number(b.total_price).toLocaleString('en-PK')}</span></div>
+        `;
+        document.getElementById('detailModal').classList.add('open');
+      } catch {
+        showToast('Could not load booking details.', 'error');
+      }
+    }
+    function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+    document.getElementById('detailModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+
+    // ── DEBUG ───────────────────────────────────────────────
+    function toggleDebug() { document.getElementById('debugPanel').classList.toggle('open'); }
+    function dbg(msg, type='ok') {
+      const p = document.getElementById('debugPanel');
+      const d = document.createElement('div');
+      d.className = 'debug-line ' + type;
+      d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+      p.appendChild(d);
+      p.scrollTop = p.scrollHeight;
+      console.log(msg);
+    }
+
+    // ── TOAST ──────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = 'toast'; }, 3500);
+    }
+</script>
+
+<!-- DEBUG PANEL -->
+<button class="debug-toggle" onclick="toggleDebug()">🐛 Debug Log</button>
+<div class="debug-panel" id="debugPanel"></div>
+
+</body>
+</html>
